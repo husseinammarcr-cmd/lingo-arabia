@@ -11,7 +11,7 @@ export const onRequest = async (context) => {
   const url = new URL(context.request.url);
 
   if (DYNAMIC.some((re) => re.test(url.pathname))) {
-    const assetUrl = new URL('/shell.html', url.origin);
+    const assetUrl = new URL('/shell', url.origin); // لا /shell.html: Pages يعيد توجيه 308
     const asset = await context.env.ASSETS.fetch(new Request(assetUrl, context.request));
     const headers = new Headers(asset.headers);
     headers.set('content-type', 'text/html; charset=utf-8');
