@@ -241,10 +241,6 @@ const redirectLines = [
   '/voice-chat /ai-voice-chat 301',
   '/english-voice-ai /ai-voice-chat 301',
   ...(blog.redirects || []).map(([from, to]) => `/blog/${from} /blog/${to} 301`),
-  '/app/* /shell.html 200',
-  '/lesson/* /shell.html 200',
-  '/preview/lesson/* /shell.html 200',
-  '/courses/* /shell.html 200',
 ];
 writeFileSync(join(dist, '_redirects'), redirectLines.join('\n') + '\n');
 
