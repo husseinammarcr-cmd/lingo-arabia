@@ -2,9 +2,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
+import { useEffect, lazy, Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AnimatedCursor } from "@/components/animations/AnimatedCursor";
 import { useLenis } from "@/hooks/useLenis";
@@ -13,44 +14,60 @@ import Auth from "./pages/Auth";
 import VerifyEmail from "./pages/VerifyEmail";
 import Learn from "./pages/Learn";
 import CoursesPublic from "./pages/CoursesPublic";
-import AppCourses from "./pages/AppCourses";
-import CourseLevel from "./pages/CourseLevel";
-import CourseUnit from "./pages/CourseUnit";
-import LessonPlayer from "./pages/LessonPlayer";
-import PublicLessonPreview from "./pages/PublicLessonPreview";
+const AppCourses = lazy(() => import("./pages/AppCourses"));
+const CourseLevel = lazy(() => import("./pages/CourseLevel"));
+const CourseUnit = lazy(() => import("./pages/CourseUnit"));
+const LessonPlayer = lazy(() => import("./pages/LessonPlayer"));
+const PublicLessonPreview = lazy(() => import("./pages/PublicLessonPreview"));
 import Onboarding from "./pages/Onboarding";
-import Profile from "./pages/Profile";
-import Settings from "./pages/Settings";
+const Profile = lazy(() => import("./pages/Profile"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 import PlacementTest from "./pages/PlacementTest";
 import PlacementTestStart from "./pages/PlacementTestStart";
 import PlacementTestResult from "./pages/PlacementTestResult";
-import LeaderboardPage from "./pages/LeaderboardPage";
-import ChallengesPage from "./pages/ChallengesPage";
+const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage"));
+const ChallengesPage = lazy(() => import("./pages/ChallengesPage"));
 import Notifications from "./pages/Notifications";
-import Admin from "./pages/Admin";
+const Admin = lazy(() => import("./pages/Admin"));
 import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 import FAQ from "./pages/FAQ";
 import Contact from "./pages/Contact";
-import Blog from "./pages/Blog";
-import BlogArticle from "./pages/BlogArticle";
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogArticle = lazy(() => import("./pages/BlogArticle"));
 import FreeLessons from "./pages/FreeLessons";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import CookiePolicy from "./pages/CookiePolicy";
-import VerifyCertificate from "./pages/VerifyCertificate";
-import Certificate from "./pages/Certificate";
-import WeeklyPrize from "./pages/WeeklyPrize";
-import AiTutor from "./pages/AiTutor";
-import AiVoiceChat from "./pages/AiVoiceChat";
-import WeakPoints from "./pages/WeakPoints";
+const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
+const Certificate = lazy(() => import("./pages/Certificate"));
+const WeeklyPrize = lazy(() => import("./pages/WeeklyPrize"));
+const AiTutor = lazy(() => import("./pages/AiTutor"));
+const AiVoiceChat = lazy(() => import("./pages/AiVoiceChat"));
+const WeakPoints = lazy(() => import("./pages/WeakPoints"));
 
 
 
 
 const queryClient = new QueryClient();
+
+// يمنع "الهبوط الميت" بعد تأكيد البريد: أي مستخدم مسجّل لم يكمل ملفه
+// يُنقل إلى onboarding من أي صفحة (عدا صفحات المصادقة نفسها).
+const OnboardingGate = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, profile, isLoading } = useAuth();
+  const exempt = ["/auth", "/onboarding", "/verify-email", "/reset-password", "/verify-certificate"];
+  useEffect(() => {
+    if (isLoading || !user || !profile) return;
+    if (profile.onboarding_completed !== false) return;
+    if (exempt.some((p) => location.pathname.startsWith(p))) return;
+    navigate("/onboarding", { replace: true });
+  }, [isLoading, user, profile, location.pathname, navigate]);
+  return null;
+};
 
 // Smooth scroll wrapper
 const SmoothScrollProvider = ({ children }: { children: React.ReactNode }) => {
@@ -72,6 +89,8 @@ const App = () => (
                 
                 
                 
+                <OnboardingGate />
+                <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background text-primary">جارٍ التحميل…</div>}>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/auth" element={<Auth />} />
@@ -123,6 +142,7 @@ const App = () => (
                   <Route path="/english-voice-ai" element={<AiVoiceChat />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
+                </Suspense>
               </BrowserRouter>
             </SmoothScrollProvider>
           </TooltipProvider>

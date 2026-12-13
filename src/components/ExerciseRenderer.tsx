@@ -138,9 +138,27 @@ export const ExerciseRenderer = ({
   const handleMatchClick = (isEnglish: boolean, index: number) => {
     if (answered || disabled) return;
     if (isEnglish) {
-      setSelectedEnglish(index);
+      // ضغط الكلمة الإنجليزية مجدداً يفكّ ربطها، فلا يبقى المستخدم محبوساً بخطأ
+      if (matchedPairs[index] !== undefined) {
+        setMatchedPairs((prev) => {
+          const next = { ...prev };
+          delete next[index];
+          return next;
+        });
+        setSelectedEnglish(null);
+      } else {
+        setSelectedEnglish(index);
+      }
     } else if (selectedEnglish !== null) {
-      setMatchedPairs((prev) => ({ ...prev, [selectedEnglish]: index }));
+      // إزالة أي ربط سابق لنفس الكلمة العربية
+      setMatchedPairs((prev) => {
+        const next: Record<number, number> = {};
+        Object.entries(prev).forEach(([eng, arb]) => {
+          if (arb !== index) next[Number(eng)] = arb;
+        });
+        next[selectedEnglish] = index;
+        return next;
+      });
       setSelectedEnglish(null);
     }
   };
@@ -304,8 +322,8 @@ export const ExerciseRenderer = ({
               const isMatched = matchedPairs[index] !== undefined;
               const isSelected = selectedEnglish === index;
               let cls = 'la-option-btn';
-              if (isMatched) cls += ' correct';
-              else if (isSelected) cls += ' selected';
+              if (isSelected) cls += ' selected';
+              else if (isMatched) cls += ' selected';
               return (
                 <button
                   key={index}
@@ -313,8 +331,9 @@ export const ExerciseRenderer = ({
                   className={cls}
                   dir="ltr"
                   onClick={() => handleMatchClick(true, index)}
-                  disabled={answered || disabled || isMatched}
-                  style={{ opacity: isMatched ? 0.6 : 1 }}
+                  disabled={answered || disabled}
+                  title={isMatched ? 'اضغط لفك الربط' : undefined}
+                  style={{ opacity: isMatched ? 0.65 : 1, borderStyle: isMatched ? 'dashed' : undefined }}
                 >
                   {pair.english}
                 </button>
@@ -325,7 +344,7 @@ export const ExerciseRenderer = ({
             <p style={{ fontSize: 12, color: 'var(--la-gray)', textAlign: 'right' }}>العربية</p>
             {shuffledArabicIndexes.map((origIdx) => {
               const isMatched = Object.values(matchedPairs).includes(origIdx);
-              const cls = `la-option-btn ${isMatched ? 'correct' : ''}`;
+              const cls = `la-option-btn ${isMatched ? 'selected' : ''}`;
               return (
                 <button
                   key={origIdx}
@@ -344,7 +363,7 @@ export const ExerciseRenderer = ({
 
         {answered && (
           <div className={`la-feedback ${isCorrect ? 'correct' : 'wrong'}`}>
-            {isCorrect ? '✓ ممتاز!' : '✕ حاول مرة أخرى'}
+            {isCorrect ? '✓ إجابة صحيحة' : '✕ إجابة غير صحيحة'}
           </div>
         )}
       </div>

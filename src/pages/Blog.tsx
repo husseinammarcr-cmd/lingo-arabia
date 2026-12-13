@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Calendar, Eye, ArrowLeft, BookOpen, Tag, Loader2, Filter } from 'lucide-react';
+import { Calendar, Eye, ArrowLeft, BookOpen, Tag, Loader2, Filter, Search, Clock, Sparkles } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,7 +15,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { allStaticArticles as staticArticles, staticCategories } from '@/lib/staticBlogData';
+import { blogPosts as staticArticles, blogCategories as staticCategories, readingMinutes } from '@/lib/blogSource';
 
 const SITE_URL = 'https://lingoarab.com';
 
@@ -96,10 +96,14 @@ const Blog = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const categorySlug = searchParams.get('category') || undefined;
   const [currentPage, setCurrentPage] = useState(1);
+  const [query, setQuery] = useState('');
 
-  const articles = categorySlug 
-    ? staticArticles.filter(a => a.category?.slug === categorySlug)
-    : staticArticles;
+  const normalizedQuery = query.trim().toLowerCase();
+  const articles = staticArticles
+    .filter(a => (categorySlug ? a.category?.slug === categorySlug : true))
+    .filter(a => (normalizedQuery
+      ? `${a.title_ar} ${a.excerpt_ar} ${a.title_en}`.toLowerCase().includes(normalizedQuery)
+      : true));
   const categories = staticCategories;
   const articlesLoading = false;
   const categoriesLoading = false;
@@ -210,6 +214,18 @@ const Blog = () => {
               اكتشف مقالات ونصائح مفيدة لتحسين مهاراتك في اللغة الإنجليزية. نشارك معك
               أفضل الاستراتيجيات والموارد لرحلة تعلم ناجحة.
             </p>
+
+            <div className="relative mt-6 max-w-xl">
+              <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); setCurrentPage(1); }}
+                placeholder="ابحث في المقالات… (قواعد، مفردات، نصائح)"
+                aria-label="ابحث في مقالات المدونة"
+                className="w-full rounded-2xl border border-border bg-card pr-12 pl-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              />
+            </div>
           </motion.section>
 
           {/* Categories Filter */}
@@ -269,6 +285,57 @@ const Blog = () => {
             </motion.div>
           )}
 
+          {/* المقال المميّز */}
+          {!categorySlug && !normalizedQuery && currentPage === 1 && staticArticles[0] && (
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.25 }}
+              className="mb-10"
+            >
+              <Link to={`/blog/${staticArticles[0].slug}`} className="block group">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden rounded-3xl border border-border bg-card hover:border-primary/40 transition-colors">
+                  <div className="relative h-56 md:h-full min-h-[220px] bg-muted">
+                    {staticArticles[0].featured_image ? (
+                      <img
+                        src={staticArticles[0].featured_image}
+                        alt={staticArticles[0].title_ar}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="eager"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <BookOpen className="w-16 h-16 text-muted-foreground/30" />
+                      </div>
+                    )}
+                    <span className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
+                      <Sparkles className="w-3.5 h-3.5" /> الأحدث
+                    </span>
+                  </div>
+                  <div className="p-6 sm:p-8 flex flex-col justify-center text-right">
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground mb-3">
+                      {staticArticles[0].category && (
+                        <Badge variant="secondary" className="text-xs">{staticArticles[0].category.name_ar}</Badge>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" /> {readingMinutes(staticArticles[0])} دقائق قراءة
+                      </span>
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors">
+                      {staticArticles[0].title_ar}
+                    </h2>
+                    <p className="text-muted-foreground text-sm leading-relaxed mb-5 line-clamp-3">
+                      {staticArticles[0].excerpt_ar}
+                    </p>
+                    <span className="inline-flex items-center gap-2 text-primary font-bold text-sm">
+                      اقرأ المقال <ArrowLeft className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </motion.section>
+          )}
+
           {/* Blog Grid */}
           <section className="mb-12">
             {articlesLoading ? (
@@ -320,8 +387,8 @@ const Blog = () => {
                               <span>{formatDate(article.published_at || article.created_at)}</span>
                             </div>
                             <div className="flex items-center gap-1">
-                              <Eye className="w-4 h-4" />
-                              <span>{article.views_count}</span>
+                              <Clock className="w-4 h-4" />
+                              <span>{readingMinutes(article)} د</span>
                             </div>
                           </div>
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -50,12 +50,10 @@ const FieldLabel = ({ children }: { children: React.ReactNode }) => (
   </label>
 );
 
-const TextInput = ({
-  className,
-  error,
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { error?: boolean }) => (
-  <input
+const TextInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { error?: boolean }>(
+  function TextInput({ className, error, ...props }, ref) {
+  return <input
+    ref={ref}
     {...props}
     className={cn(
       'w-full px-4 py-3 rounded-xl bg-white/[0.04] border text-white text-sm placeholder:text-white/30 focus:outline-none focus:bg-white/[0.06] focus:ring-2 transition-all',
@@ -64,15 +62,14 @@ const TextInput = ({
         : 'border-white/10 focus:border-[#cdff4f]/60 focus:ring-[#cdff4f]/20',
       className,
     )}
-  />
+  />;
+  },
 );
 
-const TextArea = ({
-  className,
-  error,
-  ...props
-}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: boolean }) => (
-  <textarea
+const TextArea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: boolean }>(
+  function TextArea({ className, error, ...props }, ref) {
+  return <textarea
+    ref={ref}
     {...props}
     className={cn(
       'w-full px-4 py-3 rounded-xl bg-white/[0.04] border text-white text-sm placeholder:text-white/30 focus:outline-none focus:bg-white/[0.06] focus:ring-2 transition-all resize-none min-h-[140px]',
@@ -81,7 +78,8 @@ const TextArea = ({
         : 'border-white/10 focus:border-[#cdff4f]/60 focus:ring-[#cdff4f]/20',
       className,
     )}
-  />
+  />;
+  },
 );
 
 const Contact = () => {
@@ -215,6 +213,7 @@ const Contact = () => {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleSubmit(onSubmit)}
+                  noValidate
                   className="space-y-4"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

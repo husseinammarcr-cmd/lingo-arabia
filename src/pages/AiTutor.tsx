@@ -37,6 +37,18 @@ const AiTutor = () => {
 
   const [scenario, setScenario] = useState('restaurant');
   const [callStatus, setCallStatus] = useState<CallStatus>('idle');
+  const [callError, setCallError] = useState<string | null>(null);
+  const [apiDown, setApiDown] = useState(false);
+
+  // فحص سريع لتوفّر خادم المحادثة حتى لا يجرب المستخدم زراً ميتاً بلا تفسير
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => { if (!cancelled) setApiDown(true); }, 3500);
+    fetch('https://api.lingoarab.com/', { method: 'GET', mode: 'no-cors', cache: 'no-store' })
+      .then(() => { if (!cancelled) { clearTimeout(timer); setApiDown(false); } })
+      .catch(() => { if (!cancelled) { clearTimeout(timer); setApiDown(true); } });
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, []);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [partialText, setPartialText] = useState('');
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -224,6 +236,7 @@ const AiTutor = () => {
   const startCall = useCallback(async () => {
     if (inCall) return;
     setCurrentStage('entrance');
+    setCallError(null);
     setCallStatus('connecting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -270,6 +283,7 @@ const AiTutor = () => {
       };
 
       ws.onerror = () => {
+        setCallError('تعذّر الاتصال بخادم المحادثة الصوتية. قد تكون الخدمة متوقفة مؤقتاً — جرّب لاحقاً أو استخدم دروس الاستماع.');
         toast({ title: 'خطأ في الاتصال', description: 'تعذر الاتصال بالخادم', variant: 'destructive' });
       };
       ws.onclose = () => {
@@ -277,7 +291,15 @@ const AiTutor = () => {
         setCallStatus('idle');
         setPartialText('');
       };
-    } catch (e) {
+    } catch (e: any) {
+      const name = e?.name || '';
+      setCallError(
+        name === 'NotAllowedError'
+          ? 'المتصفح منع الوصول للميكروفون. اضغط على أيقونة القفل بجانب العنوان واسمح بالميكروفون ثم أعد المحاولة.'
+          : name === 'NotFoundError'
+            ? 'لم نعثر على ميكروفون متصل بجهازك. وصّل مايك أو استخدم هاتفك.'
+            : 'تعذّر تشغيل الميكروفون. تحقق من إذن المايك ثم أعد المحاولة.',
+      );
       toast({ title: 'الميكروفون', description: 'تعذر الوصول للميكروفون', variant: 'destructive' });
       cleanup();
       setCallStatus('idle');
@@ -471,6 +493,14 @@ const AiTutor = () => {
       </main>
 
       {/* Bottom controls */}
+      {(callError || apiDown) && (
+        <div className="relative z-10 mx-auto mb-3 max-w-xl px-4">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100 text-center">
+            {callError || 'خدمة المحادثة الصوتية غير متاحة مؤقتاً. الدروس الصوتية والدروس التفاعلية تعمل بشكل طبيعي.'}
+          </div>
+        </div>
+      )}
+
       <div className="relative z-10 flex items-center justify-center gap-8 pb-10 pt-4">
         {!inCall && messages.length > 0 && (
           <button className="circle-btn" aria-label="مسح" onClick={() => setMessages([])}>

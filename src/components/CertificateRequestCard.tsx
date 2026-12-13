@@ -153,7 +153,7 @@ const CertificateRequestCard = () => {
             شهادة إتمام المستوى C2
           </CardTitle>
           <CardDescription>
-            أكمل جميع دروس المستوى C2 للحصول على شهادة معتمدة من LingoArab
+            أكمل جميع دروس المستوى C2 للحصول على شهادة إتمام من LingoArab
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -179,7 +179,7 @@ const CertificateRequestCard = () => {
           احصل على شهادتك! 🎓
         </CardTitle>
         <CardDescription>
-          مبارك! أكملت المستوى C2. يمكنك الآن طلب شهادة إتمام معتمدة.
+          مبارك! أكملت المستوى C2. يمكنك الآن طلب شهادة إتمام.
         </CardDescription>
       </CardHeader>
       <CardContent>

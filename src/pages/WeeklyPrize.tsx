@@ -1,13 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
-import { Trophy, Award, Calendar, DollarSign, Star, Users, Clock, CheckCircle2 } from 'lucide-react';
+import { Trophy, Award, Calendar, Star, Users, Clock, CheckCircle2, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import PrizeTicker from '@/components/PrizeTicker';
 
 const WeeklyPrize = () => {
   const navigate = useNavigate();
@@ -17,12 +16,11 @@ const WeeklyPrize = () => {
   const topUsers = (weeklyLeaders || []).filter(u => !u.is_founder).slice(0, 3);
 
   const rules = [
-    'يتم احتساب النقاط الأسبوعية (Weekly XP) فقط وليس المجموع الكلي.',
-    'تبدأ فترة الاحتساب من يوم السبت وتنتهي يوم الجمعة.',
-    'يتم إعلان الفائز كل يوم جمعة بناءً على أعلى نقاط أسبوعية.',
-    'الجائزة 25 دولار أمريكي تُرسل عبر وسيلة الدفع المتفق عليها.',
-    'يجب أن يكون الحساب حقيقياً وغير مكرر للتأهل.',
-    'يحق للإدارة إلغاء أي فوز في حال اكتشاف غش أو تلاعب.',
+    'يتم احتساب النقاط الأسبوعية (Weekly XP) فقط، وليس المجموع الكلي.',
+    'تبدأ فترة الاحتساب يوم السبت وتنتهي يوم الجمعة.',
+    'تُحدَّث صدارة الأسبوع كل يوم جمعة بناءً على أعلى نقاط أسبوعية.',
+    'المتصدرون الثلاثة يحصلون على شارة «الأكثر تعلماً» في ملفهم الشخصي.',
+    'يجب أن يكون الحساب شخصياً؛ الأنشطة الآلية أو المكررة تُستثنى من الصدارة.',
   ];
 
   const medalColors = [
@@ -36,19 +34,19 @@ const WeeklyPrize = () => {
   return (
     <>
       <Helmet>
-        <title>الجائزة الأسبوعية – اربح 25$ كل جمعة | Lingo Arab</title>
-        <meta name="description" content="تنافس أسبوعياً واربح 25 دولار كل يوم جمعة! تعرف على شروط المسابقة والفائزين على Lingo Arab." />
+        <title>صدارة الأسبوع – أعلى المتعلمين نقاطاً | Lingo Arab</title>
+        <meta name="description" content="شاهد ترتيب أعلى المتعلمين نقاطاً كل أسبوع في Lingo Arab، وتعرّف على طريقة احتساب النقاط الأسبوعية." />
         <link rel="canonical" href="https://lingoarab.com/weekly-prize" />
         <link rel="alternate" hrefLang="ar" href="https://lingoarab.com/weekly-prize" />
         <link rel="alternate" hrefLang="x-default" href="https://lingoarab.com/weekly-prize" />
-        <meta property="og:title" content="الجائزة الأسبوعية – اربح 25$ كل جمعة | Lingo Arab" />
-        <meta property="og:description" content="تنافس مع المتعلمين واحصل على 25$ كل يوم جمعة." />
+        <meta property="og:title" content="صدارة الأسبوع | Lingo Arab" />
+        <meta property="og:description" content="ترتيب أعلى المتعلمين نقاطاً كل أسبوع في Lingo Arab." />
         <meta property="og:url" content="https://lingoarab.com/weekly-prize" />
         <meta property="og:site_name" content="Lingo Arab" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="الجائزة الأسبوعية – اربح 25$ كل جمعة | Lingo Arab" />
-        <meta name="twitter:description" content="تنافس مع المتعلمين واحصل على 25$ كل يوم جمعة." />
+        <meta name="twitter:title" content="صدارة الأسبوع | Lingo Arab" />
+        <meta name="twitter:description" content="ترتيب أعلى المتعلمين نقاطاً كل أسبوع في Lingo Arab." />
         <script type="application/ld+json">{JSON.stringify({
           "@context": "https://schema.org",
           "@graph": [
@@ -60,9 +58,9 @@ const WeeklyPrize = () => {
             },
             {
               "@type": "WebPage",
-              "name": "الجائزة الأسبوعية",
+              "name": "صدارة الأسبوع",
               "url": "https://lingoarab.com/weekly-prize",
-              "description": "مسابقة أسبوعية بجائزة 25 دولار للمتصدر.",
+              "description": "ترتيب أعلى المتعلمين نقاطاً كل أسبوع في Lingo Arab.",
               "inLanguage": "ar",
               "isPartOf": { "@type": "WebSite", "name": "Lingo Arab", "url": "https://lingoarab.com" }
             },
@@ -70,7 +68,7 @@ const WeeklyPrize = () => {
               "@type": "BreadcrumbList",
               "itemListElement": [
                 { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://lingoarab.com/" },
-                { "@type": "ListItem", "position": 2, "name": "الجائزة الأسبوعية", "item": "https://lingoarab.com/weekly-prize" }
+                { "@type": "ListItem", "position": 2, "name": "صدارة الأسبوع", "item": "https://lingoarab.com/weekly-prize" }
               ]
             }
           ]
@@ -79,7 +77,6 @@ const WeeklyPrize = () => {
 
       <div dir="rtl" className="min-h-screen bg-background">
         <Header showBack showAuthButton />
-        <PrizeTicker />
 
         <main className="container mx-auto px-4 py-8 max-w-3xl space-y-8">
           {/* Hero */}
@@ -88,25 +85,25 @@ const WeeklyPrize = () => {
               <Trophy className="w-10 h-10 text-white" />
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">
-              🏆 الجائزة الأسبوعية
+              🏆 صدارة الأسبوع
             </h1>
             <p className="text-lg text-muted-foreground max-w-lg mx-auto">
-              تنافس مع المتعلمين الآخرين واحصل على <span className="font-bold text-primary">25$</span> كل يوم جمعة!
+              قائمة أعلى المتعلمين نقاطاً هذا الأسبوع — التعلّم المستمر هو الجائزة الحقيقية.
             </p>
           </div>
 
-          {/* Prize Card */}
+          {/* Badge Card */}
           <Card className="border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-accent/5">
             <CardContent className="p-6 flex flex-col sm:flex-row items-center gap-6">
               <div className="flex-shrink-0 w-24 h-24 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center shadow-lg">
-                <DollarSign className="w-12 h-12 text-white" />
+                <Sparkles className="w-12 h-12 text-white" />
               </div>
               <div className="text-center sm:text-right space-y-2 flex-1">
-                <h2 className="text-2xl font-bold text-foreground">25 دولار أمريكي</h2>
-                <p className="text-muted-foreground">تُمنح للمركز الأول في قائمة المتصدرين الأسبوعية كل يوم جمعة</p>
+                <h2 className="text-2xl font-bold text-foreground">شارة «الأكثر تعلماً»</h2>
+                <p className="text-muted-foreground">تُمنح لأعلى ثلاث نقاط أسبوعية كل يوم جمعة، وتظهر في الملف الشخصي.</p>
                 <div className="flex items-center gap-2 justify-center sm:justify-start">
                   <Calendar className="w-4 h-4 text-primary" />
-                  <span className="text-sm text-primary font-medium">كل يوم جمعة</span>
+                  <span className="text-sm text-primary font-medium">تُحدَّث كل يوم جمعة</span>
                 </div>
               </div>
             </CardContent>
@@ -162,7 +159,7 @@ const WeeklyPrize = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Award className="w-5 h-5 text-primary" />
-                شروط المسابقة
+                قواعد الصدارة
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -177,20 +174,20 @@ const WeeklyPrize = () => {
             </CardContent>
           </Card>
 
-          {/* How it works */}
+          {/* How to climb */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Clock className="w-5 h-5 text-primary" />
-                كيف تفوز؟
+                كيف تتقدّم في القائمة؟
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
                   { step: '1', title: 'تعلّم يومياً', desc: 'أكمل الدروس واكسب نقاط XP' },
-                  { step: '2', title: 'تصدّر القائمة', desc: 'اجمع أعلى نقاط أسبوعية' },
-                  { step: '3', title: 'اربح الجائزة', desc: 'احصل على 25$ كل جمعة' },
+                  { step: '2', title: 'حافظ على السلسلة', desc: 'الاستمرارية ترفع نقاطك أسبوعياً' },
+                  { step: '3', title: 'اصعد القائمة', desc: 'تابع ترتيبك في لوحة المتصدرين' },
                 ].map((item) => (
                   <div key={item.step} className="text-center p-4 rounded-xl bg-muted/50 space-y-2">
                     <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold mx-auto">
@@ -207,7 +204,7 @@ const WeeklyPrize = () => {
           {/* CTA */}
           <div className="text-center pb-8">
             <Button variant="hero" size="xl" onClick={() => navigate('/app/courses')}>
-              ابدأ التعلم وتنافس الآن! 🚀
+              ابدأ التعلّم الآن 🚀
             </Button>
           </div>
         </main>

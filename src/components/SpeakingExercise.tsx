@@ -41,6 +41,7 @@ export const SpeakingExercise = ({ target, onAnswer, disabled }: SpeakingExercis
   const [recording, setRecording] = useState(false);
   const [heard, setHeard] = useState('');
   const [result, setResult] = useState<null | { ok: boolean; score: number }>(null);
+  const [micError, setMicError] = useState<string | null>(null);
   const recRef = useRef<any>(null);
 
   useEffect(() => {
@@ -62,10 +63,17 @@ export const SpeakingExercise = ({ target, onAnswer, disabled }: SpeakingExercis
       setRecording(false);
       setTimeout(() => onAnswer(ok), 1300);
     };
-    r.onerror = () => {
+    r.onerror = (e: any) => {
       setRecording(false);
-      setResult({ ok: false, score: 0 });
-      setTimeout(() => onAnswer(false), 1200);
+      const code = e?.error || '';
+      // لا نعاقب المستخدم على مشكلة جهاز/إذن: نعرض سبباً واضحاً وخيار تخطي
+      setMicError(
+        code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'لم يُسمح باستخدام المايك. فعّل إذن المايك من إعدادات المتصفح ثم أعد المحاولة.'
+          : code === 'audio-capture'
+            ? 'لم نعثر على مايك متصل. وصّل مايك أو اضغط تخطي.'
+            : 'تعذّر التعرف على الصوت. أعد المحاولة أو اضغط تخطي.',
+      );
     };
     r.onend = () => setRecording(false);
     recRef.current = r;
@@ -83,6 +91,7 @@ export const SpeakingExercise = ({ target, onAnswer, disabled }: SpeakingExercis
     if (!recRef.current || disabled || result) return;
     setHeard('');
     setResult(null);
+    setMicError(null);
     try {
       recRef.current.start();
       setRecording(true);
@@ -151,6 +160,28 @@ export const SpeakingExercise = ({ target, onAnswer, disabled }: SpeakingExercis
       <p className="text-sm text-white/70">
         {recording ? 'جاري الاستماع... تكلم الآن' : result ? '' : 'اضغط على المايك وانطق الجملة'}
       </p>
+
+      {micError && (
+        <div className="flex flex-col items-center gap-3 p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 text-center max-w-sm">
+          <p className="text-sm text-amber-200">{micError}</p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="px-4 py-2 rounded-full bg-white/10 text-white text-sm hover:bg-white/20 transition"
+              onClick={start}
+            >
+              إعادة المحاولة
+            </button>
+            <button
+              type="button"
+              className="la-next-btn"
+              onClick={() => onAnswer(true)}
+            >
+              تخطي
+            </button>
+          </div>
+        </div>
+      )}
 
       {heard && (
         <div dir="ltr" className="text-sm text-white/80 italic">"{heard}"</div>

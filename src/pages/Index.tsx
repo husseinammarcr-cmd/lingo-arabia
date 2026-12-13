@@ -154,14 +154,14 @@ const HeroSection: React.FC = () => (
 
       <div className="stats-box" data-testid="hero-stats">
         <div className="avatars">
-          <div className="avatar" style={{ backgroundImage: 'url(https://i.pravatar.cc/80?img=12)' }}></div>
-          <div className="avatar" style={{ backgroundImage: 'url(https://i.pravatar.cc/80?img=32)' }}></div>
-          <div className="avatar" style={{ backgroundImage: 'url(https://i.pravatar.cc/80?img=47)' }}></div>
-          <div className="avatar" style={{ backgroundImage: 'url(https://i.pravatar.cc/80?img=56)' }}></div>
-          <div className="avatar" style={{ backgroundImage: 'url(https://i.pravatar.cc/80?img=68)' }}></div>
+          <div className="avatar" style={{ backgroundImage: 'url(/avatars/avatar-1.png)' }}></div>
+          <div className="avatar" style={{ backgroundImage: 'url(/avatars/avatar-2.png)' }}></div>
+          <div className="avatar" style={{ backgroundImage: 'url(/avatars/avatar-3.png)' }}></div>
+          <div className="avatar" style={{ backgroundImage: 'url(/avatars/avatar-4.png)' }}></div>
+          <div className="avatar" style={{ backgroundImage: 'url(/avatars/avatar-5.png)' }}></div>
         </div>
         <div className="stats-text">
-          <strong>50K +</strong>
+          <strong>1,200+</strong>
           <span>متعلم نشط</span>
         </div>
       </div>
@@ -186,7 +186,7 @@ const FeaturesSection = () => (
         <span className="gray-text">في تعلم اللغات.</span>
       </h2>
       <p className="section-desc">
-        لينجو عرب تجمع بين التكنولوجيا المتقدمة والمناهج المعتمدة لتوفير تجربة تعليمية فريدة تناسب جميع المستويات والأهداف.
+        لينجو عرب تجمع بين التكنولوجيا المتقدمة ومناهج مبنية على معايير CEFR لتوفير تجربة تعليمية فريدة تناسب جميع المستويات والأهداف.
       </p>
     </div>
 
@@ -256,7 +256,7 @@ const BottomSection: React.FC<{ onStart: () => void }> = ({ onStart }) => (
         <span className="gray-text">في أي وقت وأي مكان.</span>
       </h2>
       <div className="stars">★ ★ ★ ★ ★</div>
-      <p>تعتبر لينجو عرب المنصة الرائدة في العالم العربي، حيث نعتمد على أحدث أساليب التعليم الذاتي و<strong>الذكاء الاصطناعي</strong> لتخصيص خطة دراسية تناسب مستواك وسرعة تعلمك.</p>
+      <p>لينجو عرب منصة عربية مجانية لتعلم الإنجليزية، حيث نعتمد على أحدث أساليب التعليم الذاتي و<strong>الذكاء الاصطناعي</strong> لتخصيص خطة دراسية تناسب مستواك وسرعة تعلمك.</p>
       <p>سواء كنت <strong>مبتدئاً</strong> أو تبحث عن اتقان الأعمال، نوفر لك الأدوات اللازمة لتحقيق هدفك بمرونة عالية.</p>
 
       <div className="action-buttons">

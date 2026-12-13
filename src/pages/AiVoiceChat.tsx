@@ -48,7 +48,6 @@ const AiVoiceChat = () => {
       operatingSystem: 'Web',
       description: 'محادثة صوتية حية باللغة الإنجليزية مع معلّم ذكاء اصطناعي، مع تصحيح فوري للنطق والقواعد، و4 سيناريوهات حياتية واقعية.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', ratingCount: '1280' },
       inLanguage: ['ar', 'en'],
       url: CANONICAL,
     },
@@ -148,8 +147,8 @@ const AiVoiceChat = () => {
             </div>
 
             <div className="mt-10 flex flex-wrap justify-center gap-6 text-white/60 text-sm">
-              <span>⭐ تقييم 4.9/5</span>
-              <span>👥 +1,280 متعلم نشط</span>
+              <span>⭐ مجاني بالكامل</span>
+              <span>👥 +1,200 متعلم</span>
               <span>🌍 محتوى عربي بالكامل</span>
             </div>
           </motion.div>

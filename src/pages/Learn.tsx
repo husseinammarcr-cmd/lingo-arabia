@@ -61,7 +61,7 @@ const Learn = () => {
 
         {/* AI Tutor Banner */}
         <a
-          href="https://lingoarab.com/ai-tutor"
+          href="/ai-tutor"
           className="block w-full mb-6 rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow"
         >
           <img 

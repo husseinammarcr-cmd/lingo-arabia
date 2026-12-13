@@ -1,24 +1,21 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Calendar, User, Eye, Tag, Share2, Facebook, Twitter, Linkedin, Copy, Check } from 'lucide-react';
+import { ArrowRight, Calendar, User, Eye, Tag, Share2, Facebook, Twitter, Linkedin, Copy, Check, Clock, List, GraduationCap } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import DashboardLayout from '@/components/DashboardLayout';
-import { allStaticArticles as staticArticles } from '@/lib/staticBlogData';
+import { getPostBySlug, getRelatedPosts, readingMinutes } from '@/lib/blogSource';
 
 const SITE_URL = 'https://lingoarab.com';
 
 const BlogArticle = () => {
   const { slug } = useParams<{ slug: string }>();
-  const article = useMemo(() => staticArticles.find(a => a.slug === slug) || null, [slug]);
-  const relatedArticles = useMemo(() => 
-    article?.category ? staticArticles.filter(a => a.category?.slug === article.category?.slug) : [],
-    [article]
-  );
+  const article = useMemo(() => (slug ? getPostBySlug(slug) || null : null), [slug]);
+  const relatedArticles = useMemo(() => (article ? getRelatedPosts(article, 3) : []), [article]);
   const isLoading = false;
   const error = !article && slug ? true : false;
   const [copied, setCopied] = useState(false);
@@ -51,6 +48,30 @@ const BlogArticle = () => {
     });
   };
 
+  // فهرس المحتويات من العناوين
+  const tableOfContents = useMemo(() => {
+    if (!article?.content_ar) return [];
+    return article.content_ar
+      .split('\n')
+      .filter((l) => /^##\s+/.test(l) || /^###\s+/.test(l))
+      .map((l) => {
+        const level = l.startsWith('### ') ? 3 : 2;
+        const text = l.replace(/^#{2,3}\s+/, '').trim();
+        return { level, text, id: `h-${text.trim().replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60)}` };
+      });
+  }, [article]);
+
+  const [readProgress, setReadProgress] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setReadProgress(total > 0 ? Math.min(100, Math.round((window.scrollY / total) * 100)) : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const renderMarkdown = (content: string) => {
     // Simple markdown to HTML conversion
     return content
@@ -60,10 +81,14 @@ const BlogArticle = () => {
           return <h1 key={i} className="text-3xl font-bold mt-8 mb-4">{line.slice(2)}</h1>;
         }
         if (line.startsWith('## ')) {
-          return <h2 key={i} className="text-2xl font-bold mt-6 mb-3">{line.slice(3)}</h2>;
+          const text = line.slice(3).trim();
+          const id = `h-${text.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60)}`;
+          return <h2 key={i} id={id} className="text-2xl font-bold mt-6 mb-3 scroll-mt-24">{text}</h2>;
         }
         if (line.startsWith('### ')) {
-          return <h3 key={i} className="text-xl font-bold mt-4 mb-2">{line.slice(4)}</h3>;
+          const text = line.slice(4).trim();
+          const id = `h-${text.replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 60)}`;
+          return <h3 key={i} id={id} className="text-xl font-bold mt-4 mb-2 scroll-mt-24">{text}</h3>;
         }
         if (line.trim() === '') {
           return <br key={i} />;
@@ -232,6 +257,11 @@ const BlogArticle = () => {
       </Helmet>
       
       
+      {/* شريط تقدم القراءة */}
+      <div className="fixed top-0 right-0 left-0 z-50 h-1 bg-transparent" aria-hidden="true">
+        <div className="h-full bg-primary transition-[width] duration-150" style={{ width: `${readProgress}%` }} />
+      </div>
+
       <main className="py-4 sm:py-8">
         <motion.article
           initial={{ opacity: 0, y: 20 }}
@@ -284,8 +314,8 @@ const BlogArticle = () => {
               <span>{formatDate(article.published_at || article.created_at)}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4" />
-              <span>{article.views_count} مشاهدة</span>
+              <Clock className="w-4 h-4" />
+              <span>{readingMinutes(article)} دقائق قراءة</span>
             </div>
           </div>
 
@@ -340,9 +370,45 @@ const BlogArticle = () => {
             </div>
           </div>
 
+          {/* فهرس المحتويات */}
+          {tableOfContents.length >= 3 && (
+            <nav aria-label="فهرس المحتويات" className="mb-8 rounded-2xl border border-border bg-card p-5">
+              <div className="flex items-center gap-2 mb-3 text-foreground font-bold">
+                <List className="w-4 h-4 text-primary" />
+                في هذا المقال
+              </div>
+              <ol className="space-y-2 text-sm">
+                {tableOfContents.map((item, i) => (
+                  <li key={i} className={item.level === 3 ? 'pr-4' : ''}>
+                    <a href={`#${item.id}`} className="text-muted-foreground hover:text-primary transition-colors">
+                      {item.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+
           {/* Content */}
           <div className="prose prose-lg max-w-none dark:prose-invert">
             {renderMarkdown(article.content_ar)}
+          </div>
+
+          {/* CTA */}
+          <div className="mt-12 rounded-3xl border border-primary/30 bg-primary/5 p-6 sm:p-8 text-center">
+            <GraduationCap className="w-10 h-10 text-primary mx-auto mb-3" />
+            <h2 className="text-xl font-bold mb-2">طبّق ما قرأته في درس واحد</h2>
+            <p className="text-sm text-muted-foreground mb-5 max-w-md mx-auto">
+              300 درس تفاعلي من A1 إلى C2، بتمارين نطق واستماع ومفردات — مجاناً بالكامل.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link to="/courses">
+                <Button className="rounded-full px-6">ابدأ التعلّم مجاناً</Button>
+              </Link>
+              <Link to="/placement-test">
+                <Button variant="outline" className="rounded-full px-6">حدّد مستواك (5 دقائق)</Button>
+              </Link>
+            </div>
           </div>
 
           {/* Related Articles */}

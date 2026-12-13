@@ -8,6 +8,7 @@ import { Target, Sparkles, ArrowLeft, Brain, CheckCircle2, ChevronRight } from '
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
+import { trackEvent } from '@/lib/analytics';
 import { toast } from 'sonner';
 import AuthBackground from '@/components/animations/AuthBackground';
 
@@ -166,8 +167,9 @@ const Onboarding = () => {
       });
 
       await refreshProfile();
+      trackEvent('placement_completed', { level: calculatedLevel, score: totalCorrect });
       toast.success(`مبروك! مستواك ${calculatedLevel} 🎉`);
-      navigate(`/courses/${calculatedLevel.toLowerCase()}`);
+      navigate(`/app/courses/${calculatedLevel.toLowerCase()}`);
     } catch (error) {
       console.error('Error saving onboarding:', error);
       toast.error('حدث خطأ، يرجى المحاولة مرة أخرى');
@@ -185,7 +187,7 @@ const Onboarding = () => {
         current_level: 'A1',
       });
       await refreshProfile();
-      navigate('/courses/a1');
+      navigate('/app/courses/a1');
     } catch (error) {
       console.error('Error:', error);
       toast.error('حدث خطأ');

@@ -20,6 +20,8 @@ import {
   Trophy,
   ChevronLeft,
   Menu as MenuIcon,
+  Flame,
+  Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEffect, useMemo, useState } from 'react';
@@ -375,6 +377,22 @@ const AppCourses = () => {
               <br />
               you today?
             </h1>
+
+            {/* هدف اليوم والسلسلة — مربوطان بحقول الملف الشخصي */}
+            <div className="mb-6 flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 py-1.5 text-white/80">
+                <Target className="h-4 w-4 text-[#cdff4f]" />
+                هدف اليوم: {profile?.daily_goal ? `${profile.daily_goal} دقائق` : '10 دقائق'}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 py-1.5 text-white/80">
+                <Flame className="h-4 w-4 text-[#cdff4f]" />
+                سلسلة الدراسة: {profile?.streak_count ?? 0} يوم
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/10 px-3 py-1.5 text-white/80">
+                <Zap className="h-4 w-4 text-[#cdff4f]" />
+                نقاط الأسبوع: {profile?.weekly_xp ?? 0}
+              </span>
+            </div>
 
             <div className="mb-6">
               <WeakPointsWidget />

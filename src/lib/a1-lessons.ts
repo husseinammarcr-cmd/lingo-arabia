@@ -1124,6 +1124,7 @@ import { A2_LESSONS_CONTENT } from './a2-lessons';
 import { B1_LESSONS_CONTENT } from './b1-lessons';
 import { B2_LESSONS_CONTENT } from './b2-lessons';
 import { C1_LESSONS_CONTENT } from './c1-lessons';
+import { C2_LESSONS_CONTENT } from './c2-lessons';
 import { compactLesson } from './lessonTransform';
 
 // Unified lesson content registry
@@ -1133,6 +1134,7 @@ export const ALL_LESSONS_CONTENT: Record<string, LessonContent> = {
   ...B1_LESSONS_CONTENT,
   ...B2_LESSONS_CONTENT,
   ...C1_LESSONS_CONTENT,
+  ...C2_LESSONS_CONTENT,
 };
 
 export function getLessonContent(lessonId: string): LessonContent | undefined {

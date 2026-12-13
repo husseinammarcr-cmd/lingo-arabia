@@ -3,13 +3,19 @@
 // references material the lesson never taught.
 import type { LessonContent, ExerciseItem, QuizItem, VocabItem, SentenceItem } from './a1-lessons';
 
-const MAX_EXERCISES = 2;
-const MAX_QUIZ = 1;
-// Soft caps for the Learn step — keep the lesson short so it doesn't get boring.
+// سقوف متدرجة حسب المستوى: دروس المبتدئ تبقى قصيرة، والمستويات العليا
+// تحتفظ بعمق المحتوى المكتوب (كانت 3 كلمات لكل درس بكل المستويات).
+const LEVEL_CAPS: Record<string, { vocab: number; sentences: number; exercises: number; quiz: number }> = {
+  A1: { vocab: 5, sentences: 2, exercises: 4, quiz: 2 },
+  A2: { vocab: 5, sentences: 2, exercises: 4, quiz: 2 },
+  B1: { vocab: 6, sentences: 3, exercises: 5, quiz: 2 },
+  B2: { vocab: 7, sentences: 3, exercises: 5, quiz: 3 },
+  C1: { vocab: 8, sentences: 3, exercises: 6, quiz: 3 },
+  C2: { vocab: 8, sentences: 3, exercises: 6, quiz: 3 },
+};
+const capsFor = (lessonId: string) => LEVEL_CAPS[lessonId.slice(0, 2)] ?? LEVEL_CAPS.B2;
 const MIN_VOCAB = 2;
 const MIN_SENTENCES = 1;
-const HARD_MAX_VOCAB = 3;
-const HARD_MAX_SENTENCES = 1;
 
 const norm = (s: string | undefined | null) =>
   (s || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').trim();
@@ -79,103 +85,70 @@ const cache = new Map<string, LessonContent>();
 export function compactLesson(lesson: LessonContent): LessonContent {
   if (cache.has(lesson.lessonId)) return cache.get(lesson.lessonId)!;
 
+  const caps = capsFor(lesson.lessonId);
   const allVocab = lesson.vocab || [];
   const allSentences = lesson.sentences || [];
   const allExercises = lesson.exercises || [];
   const allQuiz = (lesson.quiz || []) as QuizItem[];
 
-  // 1. Pick the practice + quiz items first, preferring those that reuse
-  //    early vocab (so the learner studies a tight, coherent set).
-  const earlyVocabTokens = new Set<string>();
-  allVocab.slice(0, MIN_VOCAB).forEach((v) =>
-    vocabTokenSet(v).forEach((t) => earlyVocabTokens.add(t))
-  );
-  allSentences.slice(0, MIN_SENTENCES).forEach((s) =>
-    sentenceTokenSet(s).forEach((t) => earlyVocabTokens.add(t))
-  );
+  // 1) نعلّم حصة المفردات والجمل حسب المستوى (بدل قصّ الكل إلى 3 كلمات).
+  const vocab = allVocab.slice(0, caps.vocab);
+  const sentences = allSentences.slice(0, Math.max(MIN_SENTENCES, caps.sentences));
 
-  const scoreExercise = (ex: ExerciseItem): number =>
-    intersects(exerciseTokenSet(ex), earlyVocabTokens) ? 1 : 0;
-
-  const rankedExercises = [...allExercises]
-    .map((e, i) => ({ e, i, score: scoreExercise(e) }))
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .map((x) => x.e);
-
-  const rankedQuiz = [...allQuiz]
-    .map((q, i) => ({ q, i, score: scoreExercise(q) }))
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .map((x) => x.q);
-
-  const exercises = rankedExercises.slice(0, MAX_EXERCISES);
-  const quiz = rankedQuiz.slice(0, MAX_QUIZ);
-
-  // 2. Derive the allowed vocab/sentence set precisely from what those
-  //    exercises actually reference (plus a small base so Learn isn't empty).
-  const requiredTokens = new Set<string>();
-  [...exercises, ...quiz].forEach((ex) =>
-    exerciseTokenSet(ex).forEach((t) => requiredTokens.add(t))
-  );
-
-  const keepVocab: VocabItem[] = [];
-  const keepVocabIdx = new Set<number>();
-  allVocab.forEach((v, i) => {
-    if (intersects(vocabTokenSet(v), requiredTokens)) {
-      keepVocab.push(v);
-      keepVocabIdx.add(i);
-    }
-  });
-  // Pad with first few so we always teach at least MIN_VOCAB items.
-  for (let i = 0; i < allVocab.length && keepVocab.length < MIN_VOCAB; i++) {
-    if (!keepVocabIdx.has(i)) {
-      keepVocab.push(allVocab[i]);
-      keepVocabIdx.add(i);
-    }
+  if (vocab.length < MIN_VOCAB && allVocab.length > vocab.length) {
+    vocab.push(...allVocab.slice(vocab.length, MIN_VOCAB));
   }
-  const vocab = keepVocab.slice(0, HARD_MAX_VOCAB);
-
-  const keepSentences: SentenceItem[] = [];
-  const keepSentenceIdx = new Set<number>();
-  allSentences.forEach((s, i) => {
-    if (intersects(sentenceTokenSet(s), requiredTokens)) {
-      keepSentences.push(s);
-      keepSentenceIdx.add(i);
-    }
-  });
-  for (let i = 0; i < allSentences.length && keepSentences.length < MIN_SENTENCES; i++) {
-    if (!keepSentenceIdx.has(i)) {
-      keepSentences.push(allSentences[i]);
-      keepSentenceIdx.add(i);
-    }
+  if (sentences.length < MIN_SENTENCES && allSentences.length > sentences.length) {
+    sentences.push(...allSentences.slice(sentences.length, MIN_SENTENCES));
   }
-  const sentences = keepSentences.slice(0, HARD_MAX_SENTENCES);
 
-  // 3. Safety net: drop any exercise/quiz item that still references content
-  //    not present in the final kept vocab/sentences set.
+  // 2) مجموعة ما تم تعليمه فعلاً
   const taughtTokens = new Set<string>();
   vocab.forEach((v) => vocabTokenSet(v).forEach((t) => taughtTokens.add(t)));
   sentences.forEach((s) => sentenceTokenSet(s).forEach((t) => taughtTokens.add(t)));
 
-  const isTaught = (ex: ExerciseItem) => {
+  const isCovered = (ex: ExerciseItem): boolean => {
     const texts = collectExerciseTexts(ex);
     if (texts.length === 0) return true;
-    const exTok = exerciseTokenSet(ex);
-    return intersects(exTok, taughtTokens);
+    return intersects(exerciseTokenSet(ex), taughtTokens);
   };
 
-  const safeExercises = exercises.filter(isTaught);
-  const safeQuiz = quiz.filter(isTaught);
+  // 3) اختيار التمارين والاختبار: المرتبط بالمفردات المُعلَّمة أولاً
+  const rank = <T extends ExerciseItem>(arr: T[]) =>
+    arr
+      .map((e, i) => ({ e, i, score: isCovered(e) ? 1 : 0 }))
+      .sort((a, b) => b.score - a.score || a.i - b.i);
 
-  // 4. Speaking bonus uses the first kept sentence/vocab — always safe.
+  const exercises = rank(allExercises)
+    .filter((x) => x.score === 1)
+    .slice(0, caps.exercises)
+    .map((x) => x.e);
+
+  // إن لم يكفِ، نضيف تمارين بديلة حتى لا يبقى القسم فارغاً
+  if (exercises.length < Math.min(3, allExercises.length)) {
+    for (const item of rank(allExercises)) {
+      if (exercises.length >= caps.exercises) break;
+      if (!exercises.includes(item.e)) exercises.push(item.e);
+    }
+  }
+
+  let quiz = rank(allQuiz)
+    .filter((x) => x.score === 1)
+    .slice(0, caps.quiz)
+    .map((x) => x.q);
+  if (quiz.length === 0 && allQuiz.length > 0) {
+    quiz = allQuiz.slice(0, caps.quiz);
+  }
+
   const speaking = buildSpeakingExercise(vocab, sentences);
-  if (speaking) safeExercises.push(speaking);
+  if (speaking && exercises.length < caps.exercises + 1) exercises.push(speaking);
 
   const compact: LessonContent = {
     ...lesson,
     vocab,
     sentences,
-    exercises: safeExercises,
-    quiz: safeQuiz,
+    exercises,
+    quiz,
     passingScore: 50,
   };
   cache.set(lesson.lessonId, compact);

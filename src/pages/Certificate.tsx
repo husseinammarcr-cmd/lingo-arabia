@@ -90,17 +90,17 @@ const Certificate = () => {
           </div>
 
           <h2 className="text-2xl sm:text-3xl font-black leading-tight mb-1">
-            شهادة إتمام معتمدة
+            شهادة إتمام من LingoArab
           </h2>
           <p className="text-sm font-bold opacity-80 max-w-sm">
-            احصل على شهادة موثّقة عند إكمال المستوى C2 — جاهزة للمشاركة على
+            احصل على شهادة إتمام من LingoArab عند إكمال المستوى C2 — جاهزة للمشاركة على
             LinkedIn و السيرة الذاتية
           </p>
 
           {/* Mini features */}
           <div className="flex flex-wrap gap-2 mt-5">
             {[
-              { icon: Trophy, label: 'معتمد رسمياً' },
+              { icon: Trophy, label: 'قابلة للتحقق' },
               { icon: ShieldCheck, label: 'قابل للتحقق' },
               { icon: Sparkles, label: 'PDF عالي الجودة' },
             ].map((f, i) => {
@@ -160,7 +160,7 @@ const Certificate = () => {
 
       {/* Info */}
       <p className="text-center text-xs text-white/45 leading-relaxed">
-        شهادات LingoArab معتمدة ومسجلة في نظامنا الإلكتروني. للاستفسارات تواصل
+        شهادات LingoArab صادرة ومسجلة في نظامنا الإلكتروني. للاستفسارات تواصل
         معنا عبر صفحة{' '}
         <Link
           to="/contact"

@@ -15,6 +15,7 @@ import { useUpdateProgress, getNextLesson } from '@/hooks/useProgress';
 import { useEvaluateAchievements } from '@/hooks/useEvaluateAchievements';
 import { useRecordMistake } from '@/hooks/useWeakPoints';
 import { playLessonAudio } from '@/lib/lessonAudio';
+import { trackEvent } from '@/lib/analytics';
 import { AnimatedProgress } from '@/components/animations/AnimatedProgress';
 import { AnimatedCounter } from '@/components/animations/AnimatedCounter';
 import { MiniConfetti } from '@/components/animations/MiniConfetti';
@@ -185,12 +186,23 @@ const LessonPlayer = () => {
     };
   }, []);
 
+  // قياس بدء الدرس (لقمع التسرب: من يفتح ومن يكمل)
+  useEffect(() => {
+    if (lessonId) trackEvent('lesson_start', { lesson_id: lessonId });
+  }, [lessonId]);
+
   // Save to DB when lesson completes — ALWAYS save (open progression).
   // needs_review flag is set if score < passing threshold.
   useEffect(() => {
     if (isComplete && lessonId && lessonData && !isSaving && !hasSaved) {
       const passed = calculatePassed();
-      const scorePercent = quizTotal > 0 ? Math.round((quizScore / quizTotal) * 100) : 100;
+      const scorePercent = quizTotal > 0 ? Math.round((quizScore / quizTotal) * 100) : 0;
+      trackEvent('lesson_complete', {
+        lesson_id: lessonId,
+        passed,
+        score: scorePercent,
+        hearts: hearts,
+      });
 
       setIsSaving(true);
       setSaveError(false);
@@ -686,7 +698,7 @@ const LessonPlayer = () => {
         </AnimatePresence>
 
         <div className="la-counter">
-          {totalLearn} / <span>{learnIndex + 1}</span>
+          {learnIndex + 1} / <span>{totalLearn}</span>
         </div>
 
         <div className="la-next-btn-wrapper">

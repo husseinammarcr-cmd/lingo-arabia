@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
+import { trackEvent } from '@/lib/analytics';
 import { motion, AnimatePresence } from 'framer-motion';
 import AuthBackground from '@/components/animations/AuthBackground';
 
@@ -42,10 +43,12 @@ const Auth = () => {
       if (view === 'login') {
         const { error } = await signIn(email, password);
         if (error) throw error;
+        trackEvent('login', { method: 'password' });
         navigate(returnUrl);
       } else if (view === 'signup') {
         const { error } = await signUp(email, password, name);
         if (error) throw error;
+        trackEvent('sign_up', { method: 'password' });
         if (typeof window !== 'undefined' && (window as any).trackSignupConversion) {
           (window as any).trackSignupConversion();
         }

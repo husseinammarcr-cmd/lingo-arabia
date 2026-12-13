@@ -179,7 +179,7 @@ const VerifyCertificate = () => {
 
         <div className="mt-8 text-center text-sm text-muted-foreground">
           <p>
-            شهادات LingoArab معتمدة ومسجلة في نظامنا.
+            شهادات LingoArab صادرة ومسجلة في نظامنا.
             <br />
             للاستفسارات، تواصل معنا عبر صفحة <a href="/contact" className="text-primary hover:underline">التواصل</a>
           </p>
