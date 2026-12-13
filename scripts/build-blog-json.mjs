@@ -53,6 +53,10 @@ const cleaned = articles
     seen.add(slug);
     return {
       ...a,
+      // الواجهة عربية فقط: content_en/excerpt_en يشكّلان ~41% من حجم
+      // الملف ويُحمّلان مع كل صفحة مدونة (كان 269KB gzip) — يُحذفان.
+      content_en: '',
+      excerpt_en: '',
       slug,
       reading_minutes: readingMinutes(a.content_ar),
       category: a.category ? { ...a.category, slug: cleanSlug(a.category.slug) } : null,

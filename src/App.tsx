@@ -63,8 +63,19 @@ const OnboardingGate = () => {
   const exempt = ["/auth", "/onboarding", "/verify-email", "/reset-password", "/verify-certificate"];
   useEffect(() => {
     if (isLoading || !user || !profile) return;
+    // المستخدمون القدامى لا يُجبَرون على شيء: البوابة للحسابات الجديدة فقط
+    // (أُنشئت خلال 72 ساعة) والتي لم تتخذ أي خطوة تعلّم بعد.
+    const createdAt = (user as { created_at?: string }).created_at;
+    const isNewAccount = createdAt
+      ? Date.now() - new Date(createdAt).getTime() < 72 * 60 * 60 * 1000
+      : false;
+    if (!isNewAccount) return;
     if (profile.onboarding_completed !== false) return;
+    if (profile.has_taken_placement || profile.current_level || (profile.xp ?? 0) > 0) return;
     if (exempt.some((p) => location.pathname.startsWith(p))) return;
+    // مرة واحدة لكل جلسة، حتى لا يُحبَس من يتنقّل بين الصفحات
+    if (sessionStorage.getItem("onboarding_nudge") === "1") return;
+    sessionStorage.setItem("onboarding_nudge", "1");
     navigate("/onboarding", { replace: true });
   }, [isLoading, user, profile, location.pathname, navigate]);
   return null;
