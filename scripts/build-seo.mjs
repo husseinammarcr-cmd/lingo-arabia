@@ -54,6 +54,13 @@ for (const id of previewIds) {
   });
 }
 
+// مسارات تطبيقية: تُبنى كملفات، بلا فهرسة
+const PRIVATE_ROUTES = [
+  '/auth', '/verify-email', '/reset-password', '/onboarding', '/learn',
+  '/settings', '/profile', '/notifications', '/certificate',
+  '/placement-test/start', '/placement-test/result', '/admin', '/weak-points',
+];
+
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const withMeta = (baseHtml, { title, desc, url, image, type = 'website', extraHead = '', body = '' }) => {
@@ -103,6 +110,18 @@ for (const r of ROUTES) {
   const body = `<h1>${esc(r.title)}</h1><p>${esc(r.desc)}</p><p><a href="${url}">${esc(r.title)}</a></p>`;
   writePage(r.path, withMeta(template, { title: r.title, desc: r.desc, url, image: `${SITE}/og-image.png`, body }));
   urls.push({ loc: url, lastmod: today, freq: r.freq, priority: r.priority });
+}
+
+// 1.5) المسارات الخاصة — تحمل noindex ولا تدخل sitemap
+for (const path of PRIVATE_ROUTES) {
+  const html = withMeta(template, {
+    title: 'Lingo Arab — حسابك',
+    desc: 'صفحة داخلية في منصة لينجو عرب.',
+    url: `${SITE}${path}`,
+    image: `${SITE}/og-image.png`,
+    body: '<p>هذه الصفحة تتطلب تشغيل JavaScript.</p>',
+  }).replace('<meta name="robots" content="index, follow" />', '<meta name="robots" content="noindex, nofollow" />');
+  writePage(path, html);
 }
 
 // 2) المدونة: كل مقال بصفحة HTML كاملة الميتا
@@ -194,6 +213,16 @@ ${rssItems}
 mkdirSync(join(dist, 'blog'), { recursive: true });
 writeFileSync(join(dist, 'blog/rss.xml'), rss);
 
+// 3.7) هيكل SPA للمسارات الديناميكية (لا يستخدم /index.html لأن Pages يعيد توجيهه إلى /)
+const shell = withMeta(template, {
+  title: 'لينجو عرب — تعلم الإنجليزية مجاناً',
+  desc: 'دروس تفاعلية لتعلم الإنجليزية من A1 إلى C2.',
+  url: `${SITE}/app`,
+  image: `${SITE}/og-image.png`,
+  body: '<p>هذه الصفحة تتطلب تشغيل JavaScript.</p>',
+}).replace('<meta name="robots" content="index, follow" />', '<meta name="robots" content="noindex, follow" />');
+writeFileSync(join(dist, 'shell.html'), shell);
+
 // 4) 404 حقيقية (حالة 404 من Cloudflare Pages)
 const notFound = withMeta(template, {
   title: 'الصفحة غير موجودة (404) | لينجو عرب',
@@ -212,22 +241,10 @@ const redirectLines = [
   '/voice-chat /ai-voice-chat 301',
   '/english-voice-ai /ai-voice-chat 301',
   ...(blog.redirects || []).map(([from, to]) => `/blog/${from} /blog/${to} 301`),
-  '/app/* /index.html 200',
-  '/lesson/* /index.html 200',
-  '/preview/lesson/* /index.html 200',
-  '/courses/* /index.html 200',
-  '/certificate /index.html 200',
-  '/profile /index.html 200',
-  '/settings /index.html 200',
-  '/notifications /index.html 200',
-  '/onboarding /index.html 200',
-  '/reset-password /index.html 200',
-  '/verify-email /index.html 200',
-  '/auth /index.html 200',
-  '/verify-certificate /index.html 200',
-  '/placement-test/start /index.html 200',
-  '/placement-test/result /index.html 200',
-  '/learn /index.html 200',
+  '/app/* /shell.html 200',
+  '/lesson/* /shell.html 200',
+  '/preview/lesson/* /shell.html 200',
+  '/courses/* /shell.html 200',
 ];
 writeFileSync(join(dist, '_redirects'), redirectLines.join('\n') + '\n');
 
