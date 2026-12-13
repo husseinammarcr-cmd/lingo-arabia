@@ -98,6 +98,7 @@ const LessonPlayer = () => {
   // Use refs to track initialization
   const initializedRef = useRef(false);
   const lessonIdRef = useRef(lessonId);
+  const answeringRef = useRef(false); // قفل ضد احتساب الإجابة مرتين
 
   
   // Load saved progress or use defaults
@@ -165,6 +166,19 @@ const LessonPlayer = () => {
       navigate('/auth');
     }
   }, [user, isLoading, navigate]);
+
+  // حماية من مؤشرات محفوظة خارج حدود الدرس (كانت تُبيّض الصفحة)
+  useEffect(() => {
+    if (!lessonContent) return;
+    if (section === 'practice' && practiceIndex >= lessonContent.exercises.length) {
+      setPracticeIndex(0);
+      setSection(lessonContent.quiz.length > 0 ? 'quiz' : 'learn');
+    }
+    if (section === 'quiz' && quizIndex >= lessonContent.quiz.length) {
+      setQuizIndex(0);
+      setIsComplete(true);
+    }
+  }, [lessonContent, section, practiceIndex, quizIndex]);
 
   // Calculate pass status - use lesson's passing score or default to 50%
   const passingThreshold = lessonContent?.passingScore ?? 50;
@@ -403,6 +417,9 @@ const LessonPlayer = () => {
   };
 
   const handlePracticeAnswer = (isCorrect: boolean, hintPenalty: number = 0) => {
+    if (answeringRef.current) return;
+    answeringRef.current = true;
+    setTimeout(() => { answeringRef.current = false; }, 1800);
     if (hintPenalty > 0) {
       setHintPenalties(prev => prev + hintPenalty);
     }
@@ -426,6 +443,9 @@ const LessonPlayer = () => {
   };
 
   const handleQuizAnswer = (isCorrect: boolean, hintPenalty: number = 0) => {
+    if (answeringRef.current) return;
+    answeringRef.current = true;
+    setTimeout(() => { answeringRef.current = false; }, 1800);
     if (hintPenalty > 0) {
       setHintPenalties(prev => prev + hintPenalty);
     }
@@ -716,6 +736,7 @@ const LessonPlayer = () => {
   // Practice section
   const renderPracticeSection = () => {
     const exercise = lessonContent.exercises[practiceIndex];
+    if (!exercise) return null;
     return (
       <>
       <AnimatePresence mode="wait">
@@ -751,6 +772,7 @@ const LessonPlayer = () => {
   // Quiz section
   const renderQuizSection = () => {
     const quiz = lessonContent.quiz[quizIndex];
+    if (!quiz) return null;
     return (
       <>
       <AnimatePresence mode="wait">

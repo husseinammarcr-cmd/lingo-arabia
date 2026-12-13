@@ -8,6 +8,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AnimatedCursor } from "@/components/animations/AnimatedCursor";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useLenis } from "@/hooks/useLenis";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
@@ -90,6 +91,7 @@ const App = () => (
                 
                 
                 <OnboardingGate />
+                <ErrorBoundary>
                 <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background text-primary">جارٍ التحميل…</div>}>
                 <Routes>
                   <Route path="/" element={<Index />} />
@@ -143,6 +145,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 </Suspense>
+                </ErrorBoundary>
               </BrowserRouter>
             </SmoothScrollProvider>
           </TooltipProvider>

@@ -135,12 +135,21 @@ export function compactLesson(lesson: LessonContent): LessonContent {
   let quiz = rank(allQuiz)
     .filter((x) => x.score === 1)
     .slice(0, caps.quiz)
-    .map((x) => x.q);
+    .map((x) => x.e);
   if (quiz.length === 0 && allQuiz.length > 0) {
     quiz = allQuiz.slice(0, caps.quiz);
   }
+  // بعض الدروس القديمة بلا اختبار — نشتق اختباراً من التمارين حتى لا ينهار المشغّل
+  if (quiz.length === 0 && exercises.length > 0) {
+    quiz = exercises
+      .filter((e) => e.type !== 'speaking')
+      .slice(0, Math.max(1, caps.quiz))
+      .map((e) => ({ ...e, points: 10 })) as QuizItem[];
+  }
 
-  const speaking = buildSpeakingExercise(vocab, sentences);
+  // لا نكرر تمرين النطق إذا كان الدرس يحتوي واحداً أصلاً
+  const hasSpeaking = exercises.some((e) => e.type === 'speaking');
+  const speaking = hasSpeaking ? null : buildSpeakingExercise(vocab, sentences);
   if (speaking && exercises.length < caps.exercises + 1) exercises.push(speaking);
 
   const compact: LessonContent = {

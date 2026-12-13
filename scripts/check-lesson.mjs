@@ -1,0 +1,12 @@
+import { build } from 'esbuild';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+await build({ entryPoints:[resolve(root,'src/lib/a1-lessons.ts')], bundle:true, format:'esm', platform:'node', outfile:resolve(root,'.cache-lessons.mjs'), logLevel:'error' });
+const m = await import(resolve(root,'.cache-lessons.mjs'));
+const id = process.argv[2] || 'A1-u01-l01';
+const c = m.getLessonContent(id);
+const raw = m.ALL_LESSONS_CONTENT[id];
+console.log('id', id);
+console.log('compact', c && {v:c.vocab.length,s:c.sentences.length,e:c.exercises.length,q:c.quiz.length});
+console.log('raw', raw && {v:raw.vocab.length,s:raw.sentences.length,e:raw.exercises.length,q:(raw.quiz||[]).length});
