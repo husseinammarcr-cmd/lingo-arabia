@@ -83,14 +83,17 @@ const withMeta = (baseHtml, { title, desc, url, image, type = 'website', extraHe
   return html;
 };
 
+// نكتب <path>.html وليس <path>/index.html: Cloudflare Pages يخدم
+// /courses كـ 200 مباشرةً بدون تحويل 308 إلى /courses/ (الذي يكسر canonical).
 const writePage = (path, html) => {
   if (path === '/') {
     writeFileSync(join(dist, 'index.html'), html);
     return;
   }
-  const dir = join(dist, path.replace(/^\//, ''));
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), html);
+  const clean = path.replace(/^\//, '');
+  const file = join(dist, `${clean}.html`);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, html);
 };
 
 // 1) الصفحات الثابتة
