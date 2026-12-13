@@ -239,6 +239,7 @@ const redirectLines = [
   '/pricing / 301',
   '/en / 301',
   '/voice-chat /ai-voice-chat 301',
+  '/blog/learn-arabic-quickly /blog 301', // مقال خارج التخصص أُزيل
   '/english-voice-ai /ai-voice-chat 301',
   ...(blog.redirects || []).map(([from, to]) => `/blog/${from} /blog/${to} 301`),
 ];
